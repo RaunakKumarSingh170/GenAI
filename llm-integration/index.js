@@ -9,16 +9,21 @@ const readline = rl.createInterface({
     output: stdout,
 })
 
-let userinput = await readline.question("Enter your message")
-
-console.log(userinput)
-
-readline.close()
-
 const llm = new ChatGroq({
     model: "openai/gpt-oss-120b",
     apiKey: process.env.GROQ_API_KEY,
 }) 
 
-const aiMsg = await llm.invoke("what is ozone layer")
-console.log(aiMsg.content)
+while(true){
+    let userinput = await readline.question("Enter ur message")
+
+    const response = await llm.stream([
+    {
+        role: "user",
+        content: userinput  
+    }
+])
+    for await (const chunk of response) {
+        process.stdout.write(chunk.content)
+    }
+}
